@@ -3078,13 +3078,7 @@ def room2():
 
     if st.session_state.game_over:
 
-        st.error("GAME OVER! You ran out of lives or time.")
-
-        if st.button("RETURN TO MENU", key="r2_gameover_menu"):
-            reset_game()
-            st.session_state.page = "home"
-            st.rerun()
-
+        game_over_screen()
         return
 
     game_status()
@@ -3737,12 +3731,7 @@ def room3():
     # GAME OVER CHECK
     if st.session_state.game_over:
 
-        st.error("GAME OVER! You ran out of lives or time.")
-
-        if st.button("RETURN TO MENU"):
-            st.session_state.page = "home"
-            st.rerun()
-
+        game_over_screen()
         return
 
     # GAME INFORMATION
@@ -4381,12 +4370,7 @@ def room4():
 
     if st.session_state.game_over:
 
-        st.error("GAME OVER! You ran out of lives or time.")
-
-        if st.button("RETURN TO MENU"):
-            st.session_state.page = "home"
-            st.rerun()
-
+        game_over_screen()
         return
 
     # ==========================================
