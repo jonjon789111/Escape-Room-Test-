@@ -1885,6 +1885,199 @@ def instructions_page():
         ):
             st.session_state.page="story"
             st.rerun()
+
+
+def game_over_screen():
+
+    # COUNT UNIQUE CORRECTLY COMPLETED CHALLENGES
+    completed_challenges = len({
+        (item["room"], item["challenge"])
+        for item in st.session_state.answer_history
+        if item["is_correct"]
+    })
+
+    files_collected = len(st.session_state.secret_files)
+    wrong_answers = st.session_state.wrong_answers
+
+    st.html("""
+    <style>
+
+    .gameover-container {
+        background:
+            radial-gradient(
+                circle at center,
+                rgba(130, 0, 0, 0.25),
+                transparent 65%
+            ),
+            linear-gradient(180deg, #160909, #080404);
+
+        border: 3px double #713333;
+        outline: 1px solid #432020;
+        outline-offset: 6px;
+
+        padding: 55px 25px;
+        margin: 25px 0;
+        text-align: center;
+
+        box-shadow:
+            inset 0 0 50px rgba(0,0,0,0.8),
+            0 0 30px rgba(120,0,0,0.15);
+    }
+
+    .gameover-label {
+        color: #B77A72;
+        font-family: Cinzel, serif;
+        font-size: 13px;
+        letter-spacing: 6px;
+        font-weight: bold;
+    }
+
+    .gameover-title {
+        color: #B51F1F;
+        font-family: Cinzel, serif;
+        font-size: clamp(42px, 7vw, 76px);
+        font-weight: 900;
+        letter-spacing: 7px;
+        margin: 15px 0;
+
+        text-shadow:
+            0 0 10px rgba(180,0,0,0.7),
+            0 0 35px rgba(120,0,0,0.5);
+    }
+
+    .gameover-subtitle {
+        color: #D1BDB5;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 23px;
+        font-style: italic;
+    }
+
+    .gameover-line {
+        width: 180px;
+        height: 1px;
+        background: #783333;
+        margin: 30px auto;
+    }
+
+    .gameover-message {
+        color: #A99A94;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 19px;
+        line-height: 1.7;
+    }
+
+    .gameover-stat {
+        background: rgba(65, 20, 20, 0.45);
+        border: 1px solid rgba(150, 60, 60, 0.4);
+        border-radius: 8px;
+        padding: 20px 10px;
+        text-align: center;
+    }
+
+    .gameover-stat-value {
+        color: #F0DCD4;
+        font-family: Cinzel, serif;
+        font-size: 29px;
+        font-weight: bold;
+    }
+
+    .gameover-stat-label {
+        color: #B68C8C;
+        font-size: 11px;
+        letter-spacing: 2px;
+        margin-top: 8px;
+    }
+
+    </style>
+
+    <div class="gameover-container">
+
+        <div class="gameover-label">
+            CLASSROOM 204 — INCIDENT REPORT
+        </div>
+
+        <div class="gameover-title">
+            GAME OVER
+        </div>
+
+        <div class="gameover-subtitle">
+            You were never meant to leave this classroom.
+        </div>
+
+        <div class="gameover-line"></div>
+
+        <div class="gameover-message">
+            Your attempt has come to an end.<br>
+            The classroom remains locked.<br>
+            Perhaps another attempt will reveal the way out.
+        </div>
+
+    </div>
+    """)
+
+    # PLAYER STATISTICS
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.html(f"""
+        <div class="gameover-stat">
+            <div class="gameover-stat-value">
+                {completed_challenges}/12
+            </div>
+            <div class="gameover-stat-label">
+                CHALLENGES CLEARED
+            </div>
+        </div>
+        """)
+
+    with col2:
+        st.html(f"""
+        <div class="gameover-stat">
+            <div class="gameover-stat-value">
+                {files_collected}/4
+            </div>
+            <div class="gameover-stat-label">
+                FILES COLLECTED
+            </div>
+        </div>
+        """)
+
+    with col3:
+        st.html(f"""
+        <div class="gameover-stat">
+            <div class="gameover-stat-value">
+                {wrong_answers}
+            </div>
+            <div class="gameover-stat-label">
+                WRONG ANSWERS
+            </div>
+        </div>
+        """)
+
+    st.write("")
+
+    # GAME OVER BUTTONS
+    left, right = st.columns(2)
+
+    with left:
+        if st.button(
+            "↻ TRY AGAIN",
+            key="gameover_retry",
+            type="primary",
+            use_container_width=True
+        ):
+            start_game()
+            st.rerun()
+
+    with right:
+        if st.button(
+            "⌂ RETURN TO MAIN MENU",
+            key="gameover_menu",
+            use_container_width=True
+        ):
+            reset_game()
+            st.session_state.page = "home"
+            st.rerun()
             
 # ==========================================
 # ROOM 1 — THE BLACKBOARD
@@ -2116,9 +2309,7 @@ def room1():
     # GAME OVER
     if st.session_state.game_over:
 
-        st.error("GAME OVER! You ran out of lives or time.")
-
-        if st.button("RETURN TO MENU"):
+            game_over_screen()
             reset_game()
             st.session_state.page = "home"
             st.rerun()
