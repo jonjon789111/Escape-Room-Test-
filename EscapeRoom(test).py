@@ -2309,11 +2309,7 @@ def room1():
     # GAME OVER
     if st.session_state.game_over:
 
-            game_over_screen()
-            reset_game()
-            st.session_state.page = "home"
-            st.rerun()
-
+        game_over_screen()
         return
 
     # GAME STATUS
